@@ -111,38 +111,26 @@ npm run build
 
 > **Build verification:** The imported application source is now present in this repository. GitHub Actions successfully completed dependency installation, listing-data validation, TypeScript checks, the Vite production build, linting, tests, and production bundle upload on Node.js 24. See the [CI workflow](./.github/workflows/ci.yml) and [latest run](https://github.com/divyanshujuneja19-dotcom/TrustNest/actions/runs/48861388234).
 
-## ☁️ Deploying on Render
+## 🌐 Cloudflare Pages (Frontend)
 
-This project uses two Render services:
+The React/Vite frontend can be deployed to Cloudflare Pages using the GitHub integration.
 
-- **Web:** `https://trustnest-web.onrender.com` — React/Vite frontend.
-- **API:** `https://trustnest-api.onrender.com` — Node.js API and health endpoint.
+1. In Cloudflare, open **Workers & Pages → Create → Pages → Connect to Git**.
+2. Select `divyanshujuneja19-dotcom/TrustNest` and the `main` branch.
+3. Use these build settings:
+   - Framework preset: **Vite**
+   - Build command: `npm ci && npm run build`
+   - Build output directory: `dist`
+   - Root directory: `/`
+4. Add these build environment variables:
+   - `NODE_VERSION` = `24`
+   - `VITE_BASE_PATH` = `/`
+   - `VITE_API_BASE_URL` = your deployed API origin (for example, `https://your-api.example.com`)
+5. Deploy and copy the assigned `*.pages.dev` URL.
 
-The root `render.yaml` Blueprint defines both services. In Render, create a **New + → Blueprint** and connect this repository's `main` branch. Review the services and costs before applying the Blueprint.
+The `public/_redirects` file provides SPA route fallback for direct navigation to nested React routes.
 
-### Persistent storage
-
-The API service attaches a 1 GB persistent disk at `/var/data`:
-
-- SQLite database: `/var/data/trustnest.db`
-- User uploads: `/var/data/uploads`
-
-Do not remove the disk or change these paths after real user data has been stored without first backing up and migrating the data. A disk-backed service runs as a single instance.
-
-### Environment and secrets
-
-The Blueprint generates `JWT_SECRET` in Render; it is not stored in Git. Keep all payment, SMTP and other private credentials in the Render Dashboard's Environment settings, never in source files or frontend `VITE_*` variables.
-
-The initial deployment disables real payments (`PAYMENT_PROVIDER=none`) and demo account seeding. Configure Razorpay only after setting up and testing the correct production credentials and webhook handling.
-
-### Deployment checks
-
-After deployment, verify:
-
-1. `https://trustnest-api.onrender.com/api/v1/health` returns `HEALTHY`.
-2. The health response reports SQLite and the expected persistent database path.
-3. `https://trustnest-web.onrender.com` loads and can reach the API.
-4. Register/login, listing reads, file uploads and a restart all work before inviting real users.
+**Important:** Cloudflare Pages hosts only the frontend. It does not run the Express API or persist the existing SQLite database/uploads. Keep the API on a separate backend host until the database and file storage have been migrated to managed PostgreSQL and object storage. Set the API's allowed CORS origin to the exact Cloudflare Pages URL. Do not put private API keys, database passwords, or JWT secrets in `VITE_*` variables; Vite embeds those values in public browser code.
 
 ## 🗺️ Roadmap
 
