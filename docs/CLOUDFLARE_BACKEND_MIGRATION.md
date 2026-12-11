@@ -1,0 +1,61 @@
+# TrustNest Cloudflare backend migration plan
+
+## Safety and rollout
+
+This work is isolated on branch `cloudflare-backend-migration`. The existing production branch and live Worker are not changed by this preparation.
+
+**Do not deploy this scaffold as the production API.** It intentionally returns HTTP 503 for unported API routes so it cannot silently pretend that authentication, listings, leads, messages, payments, or document handling are working.
+
+## Verified current implementation
+
+- Frontend: React 19 + Vite 8 + TypeScript.
+- Backend: Express 5, TypeScript, synchronous `node:sqlite` database access.
+- Authentication: JWT plus persisted, revocable sessions; bcryptjs password hashes.
+- Data: relational SQLite schema defined in `server/src/db/schema.ts`.
+- Uploads: Multer writes to a local filesystem directory.
+- Existing business modules: auth, listings, categories, leads, messages, admin, documents, subscriptions, saved searches, CMS pages and SEO.
+- The repository's `data/` and `uploads/` directories contain only `.gitkeep` in Git. This does **not** prove that no production database or uploads exist on a separately deployed host.
+
+## Cloudflare target
+
+- Workers: API and static asset delivery.
+- D1: relational application data, using the existing SQLite table design as the starting point.
+- R2 `PROPERTY_MEDIA`: public property photos, served through an authenticated/validated upload flow and a controlled public image route.
+- R2 `PRIVATE_DOCUMENTS`: private verification documents; never expose this bucket directly or return public object URLs.
+- Secrets: Worker secrets for JWT signing, payment provider secrets, SMTP credentials and any other private credentials. Never place secrets in `VITE_*` variables.
+
+## Compatibility work required
+
+D1 is asynchronous. The existing code uses synchronous calls such as `db.prepare(...).get()`, `.all()`, `.run()`, `db.exec()` and synchronous transaction boundaries. These must be converted to awaited D1 prepared statements and D1 batch/transaction-safe patterns. The existing Node-only dependencies and APIs also need review: `node:sqlite`, `node:fs`, `node:path`, Multer disk storage, `process`, `nodemailer`, and `pg` cannot simply be carried into a Worker unchanged.
+
+Preserve route paths, response contracts, authorization checks, validation, rate limits, audit records, state transitions, payment signature checks and session revocation. Add tests for each converted route before switching traffic.
+
+## Data migration — required before cutover
+
+1. Identify where the current production SQLite database and uploaded files actually live.
+2. Create a read-only, encrypted backup of the database and uploads. Do not paste credentials or database contents into chat.
+3. Inventory row counts and foreign-key integrity for every table.
+4. Export the source DB into a D1-compatible migration/import format; preserve IDs, password hashes, timestamps, foreign-key relationships and audit history.
+5. Copy property media to the property-media bucket and verification documents to the private bucket; rewrite stored object keys/URLs in a controlled migration.
+6. Import into a **new** D1 database, compare row counts and representative records, then run auth/listing/lead/message/document integration tests.
+7. Keep the original database and host untouched until rollback criteria and a verified backup are in place.
+
+No production data has been copied by this preparation. The Git repository does not contain the live SQLite database.
+
+## Phases
+
+- [x] Create an isolated migration branch.
+- [x] Preserve the current schema as a first D1 SQL migration.
+- [x] Add a non-production Worker scaffold with D1/R2 bindings and explicit unported-route responses.
+- [ ] Create D1 and R2 resources in the user's Cloudflare account and bind their real IDs/names.
+- [ ] Port shared data access and authentication, with parity tests.
+- [ ] Port listings/categories/favorites/contact reveals and transactional writes.
+- [ ] Port leads/messages/saved searches/CMS/admin/subscriptions.
+- [ ] Replace disk uploads with R2; enforce private document access.
+- [ ] Configure Worker secrets, CORS, rate limits, observability and backups.
+- [ ] Run migration rehearsal and data reconciliation.
+- [ ] Canary test, then cut over frontend API base; retain rollback path.
+
+## Required owner input
+
+Before data migration, identify the current production database location (Render disk, local-only, or another host) and confirm whether it contains real users/listings/uploads. Never share passwords, JWT secrets, payment keys or private documents in chat.
