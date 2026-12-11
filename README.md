@@ -109,7 +109,20 @@ npm run build
 | `npm run seed` | Run the declared listing-data seed script |
 | `npm run validate:data` | Run the declared data validation script |
 
-> **Repository status:** In the current `main` branch snapshot inspected for this README update, `index.html` references `/src/main.tsx`, but a `src/` directory was not present in the repository root. The declared `scripts/seed` and `scripts/validate:data` targets were also not present. Commit the application source and scripts before expecting the setup/build commands to run successfully. This note should be removed or updated once those files are committed and the build has been verified.
+> **Build verification:** The imported application source is now present in this repository. GitHub Actions successfully completed dependency installation, listing-data validation, TypeScript checks, the Vite production build, linting, tests, and production bundle upload on Node.js 24. See the [CI workflow](./.github/workflows/ci.yml) and [latest run](https://github.com/divyanshujuneja19-dotcom/TrustNest/actions/runs/48861388234).
+
+## ⚙️ Deployment Notes
+
+The frontend can be built as a static Vite bundle, but the full product also requires the Node.js API. GitHub Pages alone cannot host the API, SQLite database or uploaded files.
+
+For a production deployment, use a Node 24-compatible container host with:
+- A persistent writable volume mounted for `data/` and `uploads/`.
+- A private `JWT_SECRET` of at least 32 random characters.
+- `NODE_ENV=production` and an explicit `CORS_ORIGIN` for the deployed frontend.
+- HTTPS and a stable API origin configured as `VITE_API_BASE_URL` when building the frontend.
+- Optional SMTP and Razorpay credentials configured as host-side secrets, never committed to Git.
+
+The server exposes its health check at `/api/v1/health`. Do not use an ephemeral filesystem for the SQLite database or uploaded files.
 
 ## 🗺️ Roadmap
 
