@@ -1,32 +1,148 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+# 🛡️ TrustNest
 
-Currently, two official plugins are available:
+### Verified Before Promoted. Beyond Listings.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**A trust-first classified marketplace concept for discovering and connecting around useful listings.**
 
-## React Compiler
+[🌐 Live Project](https://rajgahoi.github.io/trustnest/) · [📦 Repository](https://github.com/divyanshujuneja19-dotcom/TrustNest)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+</div>
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## ✨ About the Project
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+TrustNest is a marketplace project built around one central idea: **trust should be part of the discovery experience, not an afterthought.**
+
+The repository's current product description outlines a marketplace direction spanning:
+
+- 🏠 Real estate
+- 🚗 Vehicles
+- 📱 Mobiles
+- 💻 Electronics
+- 🧰 Services
+- 💼 Jobs
+
+The product direction is to help people discover relevant listings and connect with the people behind them, while making trust and listing quality central to the experience.
+
+> **Product principle:** Verified before promoted. Clear information before decisions.
+
+## 🎯 Product Direction
+
+TrustNest is being shaped for a two-sided marketplace:
+
+| Audience | Intended value |
+|---|---|
+| Buyers and tenants | Discover relevant listings and make better-informed decisions |
+| Owners and sellers | Present listings clearly and connect with interested people |
+| Agents and service providers | Reach relevant users through a structured marketplace |
+
+The initial market focus is **India**. The product direction is a hybrid marketplace experience, with the exact feature set evolving as development progresses.
+
+## 🧩 Intended Product Areas
+
+The following areas describe the product direction. They should not be interpreted as confirmation that every feature is already implemented.
+
+| Area | Product direction | Status |
+|---|---|---|
+| Listing discovery | Browse listings across supported categories | In development / verify in app |
+| Search and filters | Narrow results by relevant listing details | Planned / verify in app |
+| Trust signals | Make listing and publisher credibility easier to understand | Product focus |
+| Owner and seller experience | Help publishers present accurate listing information | Planned |
+| Enquiries and connections | Help interested users contact listing publishers | Planned |
+| Moderation and quality | Reduce misleading or low-quality listings | Planned |
+
+Update this table as features become available in the application.
+
+## 🛠️ Technology
+
+The repository currently declares the following tools and libraries in `package.json`:
+
+| Layer | Declared technology |
+|---|---|
+| UI framework | React 19 |
+| Language | TypeScript |
+| Build tool | Vite |
+| Styling | Tailwind CSS |
+| Motion | Framer Motion |
+| Icons | Lucide React |
+| UI utilities | clsx, tailwind-merge |
+| Effects | canvas-confetti |
+
+These are the dependencies declared by the repository; this table does not claim that every dependency is used in a shipped feature.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (a current LTS release)
+- npm
+
+### Install dependencies
+
+```bash
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Start the development server
+
+```bash
+npm run dev
+```
+
+### Create a production build
+
+```bash
+npm run build
+```
+
+### Available scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Run TypeScript project checks and build with Vite |
+| `npm run lint` | Run Oxlint |
+| `npm run preview` | Preview a production build |
+| `npm run seed` | Run the declared listing-data seed script |
+| `npm run validate:data` | Run the declared data validation script |
+
+> **Repository status:** In the current `main` branch snapshot inspected for this README update, `index.html` references `/src/main.tsx`, but a `src/` directory was not present in the repository root. The declared `scripts/seed` and `scripts/validate:data` targets were also not present. Commit the application source and scripts before expecting the setup/build commands to run successfully. This note should be removed or updated once those files are committed and the build has been verified.
+
+## 🗺️ Roadmap
+
+- [ ] Commit the current application source and make the build reproducible.
+- [ ] Document the real screens and implemented user journeys.
+- [ ] Add listing discovery and category-specific filters.
+- [ ] Define and implement listing and publisher verification workflows.
+- [ ] Add clear enquiry and contact flows.
+- [ ] Add moderation, reporting and listing-quality processes.
+- [ ] Add automated checks for linting and production builds.
+- [ ] Publish screenshots and a short product walkthrough.
+
+## 📸 Screenshots
+
+Screenshots will be added here once the corresponding application screens are committed and verified. This keeps the README grounded in the actual product rather than showing mockups as completed features.
+
+## 🤝 Contributing
+
+Suggestions, bug reports and thoughtful improvements are welcome.
+
+1. Fork the repository.
+2. Create a focused branch for your change.
+3. Make and test the change.
+4. Open a pull request with a clear summary and screenshots when the UI changes.
+
+## 📄 License
+
+See the [LICENSE](./LICENSE) file for the terms that apply to this repository.
+
+---
+
+<div align="center">
+
+**TrustNest — Building a more trust-aware marketplace experience.**
+
+</div>
