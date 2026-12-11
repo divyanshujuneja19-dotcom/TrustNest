@@ -59,3 +59,21 @@ No production data has been copied by this preparation. The Git repository does 
 ## Required owner input
 
 Before data migration, identify the current production database location (Render disk, local-only, or another host) and confirm whether it contains real users/listings/uploads. Never share passwords, JWT secrets, payment keys or private documents in chat.
+
+## Follow-up source discovery (2026-12-12)
+
+The owner could not locate a Render `trustnest-api` service. Therefore the Render disk described by `render.yaml` is only a deployment template and is not confirmed to exist. Do not attempt to export a database from Render unless the service/disk is independently found.
+
+Repository inspection found:
+
+- `.env.example` configures a local SQLite database at `data/trustnest.db` by default and local uploads at `uploads`.
+- Git tracks only `.gitkeep` in `data/` and `uploads/`; the real database and uploaded files are not present in the repository. This does not prove whether a local or remote copy exists elsewhere.
+- The frontend has a `LocalStore` implementation that persists listings, favorites, saved searches, leads and other demo state under `trustnest_*_v3` browser localStorage keys.
+- The frontend also includes mock/seed data. Browser-local data is per browser profile/device and is not a central multi-user database. It cannot be collected from GitHub or Cloudflare automatically.
+- The Express backend's bootstrap creates a SQLite database at its configured path and can seed categories; demo account/listing seeding is controlled separately. The presence of this source code is not evidence that a server has ever run or that a production DB exists.
+
+### Revised migration decision
+
+No central source database has been identified. **Do not import mock data or browser-local demo data as real customer records. Do not create production D1/R2 resources or switch API traffic yet.** First determine whether the owner has any actual user-created data on a development computer, another hosting provider, or browser localStorage. If no such data exists, establish a clean new D1 database and R2 buckets, then seed only approved public categories/demo fixtures clearly labelled as demo. If data exists, export it locally and perform a reviewed backup/import with record counts before cutover.
+
+The next implementation milestone is a real Worker-compatible API port with route parity and tests. The current Worker scaffold is intentionally incomplete and returns 503 for unported API routes; it is not production-ready.
