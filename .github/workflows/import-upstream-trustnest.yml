@@ -1,0 +1,42 @@
+name: Import TrustNest application source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Clone authorized upstream source
+        run: git clone --depth 1 https://github.com/RajGahoi/trustnest.git /tmp/trustnest-upstream
+
+      - name: Copy application files and preserve this repository's README and credentials
+        run: |
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='README.md' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='public/rajgahoi-upi-qr.jpg' \
+            --exclude='.github/workflows/import-upstream-trustnest.yml' \
+            /tmp/trustnest-upstream/ ./
+
+      - name: Commit imported application
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+            exit 0
+          fi
+          git commit -m "Import authorized TrustNest application source"
+          git push
