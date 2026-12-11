@@ -1,0 +1,51 @@
+services:
+  # Node.js API. The attached disk preserves SQLite data and uploaded files.
+  - type: web
+    name: trustnest-api
+    runtime: node
+    plan: starter
+    region: singapore
+    branch: main
+    buildCommand: npm ci
+    startCommand: npx tsx server/src/index.ts
+    healthCheckPath: /api/v1/health
+    disk:
+      name: trustnest-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/trustnest.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: CORS_ORIGIN
+        value: https://trustnest-web.onrender.com
+      - key: PAYMENT_PROVIDER
+        value: none
+      - key: SEED_DEMO_DATA
+        value: "false"
+
+  # React/Vite frontend. VITE_* values are embedded at build time.
+  - type: web
+    name: trustnest-web
+    runtime: static
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: VITE_BASE_PATH
+        value: /
+      - key: VITE_API_BASE_URL
+        value: https://trustnest-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
