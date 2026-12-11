@@ -130,6 +130,8 @@ The React/Vite frontend can be deployed to Cloudflare Pages using the GitHub int
 
 The `public/_redirects` file provides SPA route fallback for direct navigation to nested React routes.
 
+For Cloudflare Pages at the domain root, leave `VITE_BASE_PATH` as `/` (or omit it). For the legacy GitHub Pages project URL, set `VITE_BASE_PATH=/trustnest/` in that deployment's build environment.
+
 **Important:** Cloudflare Pages hosts only the frontend. It does not run the Express API or persist the existing SQLite database/uploads. Keep the API on a separate backend host until the database and file storage have been migrated to managed PostgreSQL and object storage. Set the API's allowed CORS origin to the exact Cloudflare Pages URL. Do not put private API keys, database passwords, or JWT secrets in `VITE_*` variables; Vite embeds those values in public browser code.
 
 ## 🗺️ Roadmap
