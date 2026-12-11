@@ -22,3 +22,22 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local database & uploads
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.jpg
+data/*.png
+uploads/*
+!uploads/.gitkeep
+.env
+
+# Secrets and local data: never commit these
+.env
+.env.*
+!.env.example
+data/*.db
+data/*.db-*
+uploads/*
+!uploads/.gitkeep
