@@ -77,3 +77,46 @@ Repository inspection found:
 No central source database has been identified. **Do not import mock data or browser-local demo data as real customer records. Do not create production D1/R2 resources or switch API traffic yet.** First determine whether the owner has any actual user-created data on a development computer, another hosting provider, or browser localStorage. If no such data exists, establish a clean new D1 database and R2 buckets, then seed only approved public categories/demo fixtures clearly labelled as demo. If data exists, export it locally and perform a reviewed backup/import with record counts before cutover.
 
 The next implementation milestone is a real Worker-compatible API port with route parity and tests. The current Worker scaffold is intentionally incomplete and returns 503 for unported API routes; it is not production-ready.
+
+
+## Clean development environment setup (no legacy data import)
+
+The owner confirmed that TrustNest currently contains mostly demonstration data. Treat the new D1 database as a clean environment; do not import browser localStorage, mock leads, sample users, or mock listings as real customer records.
+
+### Create Cloudflare resources
+
+Run these commands locally from the repository root after installing Wrangler and authenticating with the correct Cloudflare account:
+
+```sh
+npx wrangler login
+npx wrangler d1 create trustnest-production
+npx wrangler r2 bucket create trustnest-property-media
+npx wrangler r2 bucket create trustnest-private-documents
+```
+
+Copy the D1 `database_id` returned by Cloudflare into `cloudflare/wrangler.toml` in the `database_id` field. Do not commit account tokens or secrets.
+
+Apply the initial schema to the new, empty D1 database:
+
+```sh
+npx wrangler d1 migrations apply trustnest-production --remote --config cloudflare/wrangler.toml
+```
+
+Check that the expected tables exist:
+
+```sh
+npx wrangler d1 execute trustnest-production --remote --config cloudflare/wrangler.toml --command "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;"
+```
+
+### Development safety
+
+- First create a separate development database and test bucket names (for example `trustnest-dev`, `trustnest-property-media-dev`, `trustnest-private-documents-dev`). Do not test against production resources.
+- The checked-in Wrangler file is a template: replace `REPLACE_WITH_D1_DATABASE_ID` only after creating the database. Keep production and development resource bindings separate.
+- D1 schema creation alone does not port the Express API. The current Worker intentionally returns 503 for all unported `/api/v1/*` routes. Do not route the live frontend to it yet.
+- Do not run demo account/listing seeds in production. If sample listings are desired for a public demo, create a separate explicitly labelled demo dataset with non-real contact details and no default admin credentials.
+- For R2, keep `PRIVATE_DOCUMENTS` private. Add authenticated upload/download handlers, file size/type validation, random object keys, and authorization checks before enabling document workflows. Do not enable public bucket access for private documents.
+- Store JWT signing keys and provider credentials as Worker secrets using `npx wrangler secret put SECRET_NAME --config cloudflare/wrangler.toml`; never commit secret values or expose them as `VITE_*` variables.
+
+### What is not complete yet
+
+This repository preparation does not create resources in the owner's Cloudflare account, populate the database, migrate the Express routes, or deploy a production API. Those steps require the owner's authenticated Cloudflare CLI/dashboard and further route-by-route implementation and testing.
