@@ -6,7 +6,7 @@
 
 **A trust-first classified marketplace concept for discovering and connecting around useful listings.**
 
-[🌐 Live Project](https://rajgahoi.github.io/trustnest/) · [📦 Repository](https://github.com/divyanshujuneja19-dotcom/TrustNest)
+[🌐 Live Project](https://trustnest.divyanshujuneja19.workers.dev/) · [📦 Repository](https://github.com/divyanshujuneja19-dotcom/TrustNest)
 
 </div>
 
